@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuitansi Digital PERCASI Jawa Barat</title>
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:Arial, sans-serif;
+    background:#f2f6ff;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.form-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+    margin-bottom:30px;
+}
+
+.form-group{
+    margin-bottom:12px;
+}
+
+label{
+    display:block;
+    margin-bottom:5px;
+    font-weight:bold;
+}
+
+input,
+textarea{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    box-sizing:border-box;
+}
+
+textarea{
+    height:80px;
+}
+
+.btn{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.btn:hover{
+    background:#0a58ca;
+}
+
+/* AREA KUITANSI */
+
+#kuitansi{
+    position:relative;
+    width:1200px;
+    margin:auto;
+}
+
+#kuitansi img{
+    width:100%;
+    display:block;
+}
+
+.no{
+position:absolute;
+top:160px;
+left:940px;
+width:180px;
+font-size:18px;
+}
+
+.sudah{
+    position:absolute;
+}
+
+.terbilang{
+    position:absolute;
+}
+
+.pembayaran{
+    position:absolute;
+}
+
+.nominal{
+    position:absolute;
+}
+
+.tanggal{
+    position:absolute;
+}
+
+.nama{
+    position:absolute;
+}
+
+/* SEMUA TEKS AKAN DITEMPATKAN DI SINI */
+
+.field{
+    position:absolute;
+    color:#000;
+    z-index:999;
+    font-size:16px;
+    font-family:Arial,sans-serif;
+}
+
+.sudah{
+    top:33%;
+    left:23%;
+    width:50%;
+}
+
+.terbilang{
+top:268px;
+left:280px;
+width:520px;
+line-height:32px;
+font-size:18px;
+}
+
+.pembayaran{
+top:360px;
+left:280px;
+width:520px;
+line-height:32px;
+font-size:18px;
+}
+
+.nominal{
+top:570px;
+left:60px;
+width:220px;
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#0066cc;
+}
+
+.tanggal{
+top:490px;
+left:833px;
+width:200px;
+text-align:center;
+font-size:18px;
+}
+
+.nama{
+top:595px;
+left:800px;
+width:250px;
+text-align:center;
+font-size:18px;
+}
+
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="form-box">
+
+<h2>Form Kuitansi PERCASI Jawa Barat</h2>
+
+<div class="form-group">
+<label>No Kuitansi</label>
+<input type="text" id="noKuitansi" onkeyup="preview()">
+</div>
+
+<div class="form-group">
+<label>Sudah Terima Dari</label>
+<input type="text" id="sudahTerima" onkeyup="preview()">
+</div>
+
+<div class="form-group">
+<label>Nominal (angka)</label>
+<input type="number" id="nominal" onkeyup="preview()">
+</div>
+
+<div class="form-group">
+<label>Untuk Pembayaran</label>
+<textarea id="pembayaran" onkeyup="preview()"></textarea>
+</div>
+
+<div class="form-group">
+<label>Kota</label>
+<input type="text" id="kota" onkeyup="preview()">
+</div>
+
+<div class="form-group">
+<label>Tanggal</label>
+<input type="date" id="tanggal" onchange="preview()">
+</div>
+
+<div class="form-group">
+<label>Nama Penandatangan</label>
+<input type="text" id="nama" onkeyup="preview()">
+</div>
+
+<button class="btn" onclick="downloadPDF()">
+Download PDF
+</button>
+
+</div>
+
+<div id="kuitansi">
+
+<img src="kuitansi-template.png">
+
+<!-- NO KUITANSI -->
+
+<div id="outNo" class="field no"></div>
+
+<!-- SUDAH TERIMA -->
+
+<div id="outSudahTerima" class="field sudah"></div>
+
+<!-- TERBILANG -->
+
+<div id="outTerbilang" class="field terbilang"></div>
+
+<!-- PEMBAYARAN -->
+
+<div id="outPembayaran" class="field pembayaran"></div>
+
+<!-- NOMINAL -->
+
+<div id="outNominal" class="field nominal"></div>
+
+<!-- TANGGAL -->
+
+<div id="outTanggal" class="field tanggal"></div>
+
+<!-- NAMA -->
+
+<div id="outNama" class="field nama"></div>
+
+
+</div>
+
+</div>
+
+<script>
+
+function preview(){
+
+document.getElementById("outNo").innerText =
+document.getElementById("noKuitansi").value;
+
+document.getElementById("outSudahTerima").innerText =
+document.getElementById("sudahTerima").value;
+
+document.getElementById("outPembayaran").innerText =
+document.getElementById("pembayaran").value;
+
+document.getElementById("outNama").innerText =
+document.getElementById("nama").value;
+
+let nominal =
+document.getElementById("nominal").value;
+
+if(nominal){
+
+document.getElementById("outNominal").innerText =
+"Rp " +
+Number(nominal).toLocaleString("id-ID");
+
+document.getElementById("outTerbilang").innerText =
+terbilang(Number(nominal)) +
+" Rupiah";
+
+}
+
+let tanggal =
+document.getElementById("tanggal").value;
+
+if(tanggal){
+
+const bulan = [
+"Januari","Februari","Maret",
+"April","Mei","Juni",
+"Juli","Agustus","September",
+"Oktober","November","Desember"
+];
+
+let tgl = new Date(tanggal);
+
+let hasilTanggal =
+tgl.getDate() + " " +
+bulan[tgl.getMonth()] + " " +
+tgl.getFullYear();
+
+let kota =
+document.getElementById("kota").value;
+
+document.getElementById("outTanggal").innerText =
+kota + ", " + hasilTanggal;
+
+}
+
+}
+
+function terbilang(n){
+
+const angka = [
+"",
+"Satu",
+"Dua",
+"Tiga",
+"Empat",
+"Lima",
+"Enam",
+"Tujuh",
+"Delapan",
+"Sembilan",
+"Sepuluh",
+"Sebelas"
+];
+
+if(n < 12)
+return angka[n];
+
+if(n < 20)
+return terbilang(n-10) + " Belas";
+
+if(n < 100)
+return terbilang(Math.floor(n/10))
++ " Puluh "
++ terbilang(n%10);
+
+if(n < 200)
+return "Seratus "
++ terbilang(n-100);
+
+if(n < 1000)
+return terbilang(Math.floor(n/100))
++ " Ratus "
++ terbilang(n%100);
+
+if(n < 2000)
+return "Seribu "
++ terbilang(n-1000);
+
+if(n < 1000000)
+return terbilang(Math.floor(n/1000))
++ " Ribu "
++ terbilang(n%1000);
+
+if(n < 1000000000)
+return terbilang(Math.floor(n/1000000))
++ " Juta "
++ terbilang(n%1000000);
+
+return n;
+}
+async function downloadPDF(){
+
+const { jsPDF } = window.jspdf;
+
+const kuitansi = document.getElementById("kuitansi");
+
+const canvas = await html2canvas(kuitansi,{
+    scale:3,
+    useCORS:true
+});
+
+const imgData = canvas.toDataURL("image/png");
+
+const pdf = new jsPDF({
+    orientation:"landscape",
+    unit:"mm",
+    format:[215,75]
+});
+
+pdf.addImage(
+    imgData,
+    "PNG",
+    0,
+    0,
+    215,
+    75
+);
+
+pdf.save(
+    "Kuitansi-PERCASI-" +
+    document.getElementById("noKuitansi").value +
+    ".pdf"
+);
+
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</body>
+</html>
